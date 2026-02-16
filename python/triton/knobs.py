@@ -374,6 +374,7 @@ class compilation_knobs(base_knobs):
 class autotuning_knobs(base_knobs):
     cache: env_bool = env_bool("TRITON_CACHE_AUTOTUNING")
     print: env_bool = env_bool("TRITON_PRINT_AUTOTUNING")
+    skip: env_bool = env_bool("TRITON_SKIP_AUTOTUNING")
 
 
 class LaunchHook(Protocol):

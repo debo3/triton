@@ -435,11 +435,23 @@ def autotune(configs, key, prune_configs_by=None, reset_to_zero=None, restore_va
     :param do_bench: a benchmark function to measure the time of each run.
     :type do_bench: lambda fn, quantiles
     :param cache_results: whether to cache autotune timings to disk.  Defaults to False.
-    "type cache_results: bool
+    :type cache_results: bool
+
+    If the environment variable :code:`TRITON_SKIP_AUTOTUNING` is set to
+    :code:`"1"`, only the first config in :code:`configs` will be used and
+    benchmarking will be skipped entirely. This is useful for deterministic
+    kernel config selection and faster startup in production environments.
     """
 
+    # When TRITON_SKIP_AUTOTUNING=1, use only the first config to skip
+    # benchmarking entirely. This is useful for deterministic kernel config
+    # selection and faster startup in production.
+    effective_configs = configs
+    if knobs.autotuning.skip and len(configs) > 1:
+        effective_configs = configs[:1]
+
     def decorator(fn):
-        return Autotuner(fn, fn.arg_names, configs, key, reset_to_zero, restore_value, pre_hook=pre_hook,
+        return Autotuner(fn, fn.arg_names, effective_configs, key, reset_to_zero, restore_value, pre_hook=pre_hook,
                          post_hook=post_hook, prune_configs_by=prune_configs_by, warmup=warmup, rep=rep,
                          use_cuda_graph=use_cuda_graph, do_bench=do_bench, cache_results=cache_results)
 
